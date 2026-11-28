@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Heart, Mail, Lock, Eye, EyeOff } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Heart, Mail, Lock, Eye, EyeOff, CheckCircle2 } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { setUser } from '../../features/users/userSlice';
 import apiRequest from '../../utils/api';
@@ -16,7 +16,10 @@ export const Login = () => {
   const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useDispatch();
+  // Set by the reset-password page after a successful reset.
+  const [passwordReset] = useState(Boolean(location.state?.passwordReset));
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -89,6 +92,12 @@ export const Login = () => {
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-6">
+          {passwordReset && !errors.general && (
+            <div className="flex items-start gap-2 p-4 bg-green-50 border border-green-200 rounded-lg text-green-700 text-sm">
+              <CheckCircle2 className="w-5 h-5 shrink-0" />
+              <span>Your password was reset. Log in with your new password.</span>
+            </div>
+          )}
           {errors.general && (
             <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm">
               {errors.general}
@@ -201,7 +210,7 @@ export const Login = () => {
         {/* Footer */}
         <div className="text-center mt-6">
           <p className="text-sm text-gray-600">
-            Don't have an account?{' '}
+            Don&apos;t have an account?{' '}
             <Link
               to="/register"
               className="text-blue-600 hover:text-blue-800 hover:underline"

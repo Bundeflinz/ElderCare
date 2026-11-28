@@ -13,6 +13,7 @@ import healthLog from './routes/healthLog.routes.js';
 import elderNotesRoutes from './routes/elderNotes.routes.js';
 import eventRoutes from './routes/event.routes.js';
 import caregiversRoutes from './routes/caregiver.routes.js';
+import { verifyMailer } from './utils/mailer.js';
 
 dotenv.config();
 
@@ -20,6 +21,9 @@ dotenv.config();
 
 const app = express();
 const port = process.env.PORT || 5500;
+
+// Behind Render's proxy: lets rate limiting see the real client IP.
+app.set('trust proxy', 1);
 
 // Middleware
 app.use(
@@ -45,6 +49,7 @@ mongoose
     app.listen(port, () => {
       console.log(`Server listening on port ${port}`);
     });
+    verifyMailer();
   })
   .catch((err) => {
     console.log('Error connecting to db: ', err);

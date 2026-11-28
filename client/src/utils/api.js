@@ -1,10 +1,12 @@
 import axios from 'axios';
 
-// const devUrl = 'http://localhost:5500/api';
-const devUrl = 'https://eldercarebackend.onrender.com/api';
+// Set VITE_API_URL in client/.env (e.g. http://localhost:5500/api) for local
+// development. Without it, the deployed backend is used.
+const baseURL =
+  import.meta.env.VITE_API_URL || 'https://eldercarebackend.onrender.com/api';
 
 const apiRequest = axios.create({
-  baseURL: devUrl,
+  baseURL,
   withCredentials: true,
 });
 

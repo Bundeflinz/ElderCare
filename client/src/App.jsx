@@ -2,6 +2,8 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import ElderlyCareLanding from './pages/ElderlyCare/ElderlyCareLanding';
 import { Login } from './pages/Account/Login';
 import { Register } from './pages/Account/Register';
+import { ForgotPassword } from './pages/Account/ForgotPassword';
+import { ResetPassword } from './pages/Account/ResetPassword';
 import Scheduler from './components/Scheduler/Scheduler';
 import HealthLogInterface from './components/healthLog/HealthLogInterface';
 import HealthLogs from './components/healthLog/HealthLogs';
@@ -44,6 +46,8 @@ function App() {
             <Route index element={<ElderlyCareLanding />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password/:token" element={<ResetPassword />} />
             <Route path="/aboutPage" element={<AboutPage />} />
             <Route path="/terms" element={<TermsAndConditions />} />
 

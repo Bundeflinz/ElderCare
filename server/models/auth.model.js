@@ -39,6 +39,26 @@ const UserSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    // Password reset: only a SHA-256 hash of the emailed token is stored, so a
+    // database leak can't be used to reset anyone's password.
+    passwordResetToken: {
+      type: String,
+      select: false,
+      index: true,
+    },
+    passwordResetExpires: {
+      type: Date,
+      select: false,
+    },
+    passwordResetRequestedAt: {
+      type: Date,
+      select: false,
+    },
+    // Any JWT issued before this moment is rejected (signs out all devices).
+    passwordChangedAt: {
+      type: Date,
+      select: false,
+    },
   },
   { timestamps: true }
 );

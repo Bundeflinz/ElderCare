@@ -50,14 +50,21 @@ export const verifyToken = async (req, res) => {
       }
 
       // Check if the user exists in the database
-      const user = await User.findById(decoded.id);
+      const user = await User.findById(decoded.id).select('+passwordChangedAt');
       if (!user) {
         return res
           .status(404)
           .json({ message: 'User not found. Please log in again.' });
       }
 
+      if (issuedBeforePasswordChange(decoded, user.passwordChangedAt)) {
+        return res.status(401).json({
+          message: 'Your password was changed. Please log in again.',
+        });
+      }
+
       user.password = undefined;
+      user.passwordChangedAt = undefined;
       // Return success response with user details
       return res.status(200).json({
         message: 'Token is valid',
@@ -87,12 +94,34 @@ export const verifyJWT = (req, res, next) => {
   }
 
   // Verify the token
-  jwt.verify(token, process.env.JWT_SECRET_KEY, (err, decoded) => {
+  jwt.verify(token, process.env.JWT_SECRET_KEY, async (err, decoded) => {
     if (err) {
       // Return 401 (Unauthorized) if the token is invalid or expired
       return res
         .status(401)
         .json({ message: 'Invalid or expired token. Please log in again.' });
+    }
+
+    try {
+      // Reject tokens for deleted accounts or issued before a password reset.
+      const user = await User.findById(decoded.id)
+        .select('+passwordChangedAt')
+        .lean();
+      if (!user) {
+        return res
+          .status(401)
+          .json({ message: 'Account not found. Please log in again.' });
+      }
+      if (issuedBeforePasswordChange(decoded, user.passwordChangedAt)) {
+        return res.status(401).json({
+          message: 'Your password was changed. Please log in again.',
+        });
+      }
+    } catch (lookupError) {
+      console.error('Error in verifyJWT:', lookupError.message);
+      return res
+        .status(500)
+        .json({ message: 'Server error. Please try again later.' });
     }
 
     // Attach user info from the decoded token to the request object
@@ -102,3 +131,9 @@ export const verifyJWT = (req, res, next) => {
     next();
   });
 };
+
+// JWT `iat` is in seconds; passwordChangedAt is a Date.
+function issuedBeforePasswordChange(decoded, passwordChangedAt) {
+  if (!passwordChangedAt || !decoded?.iat) return false;
+  return decoded.iat < Math.floor(new Date(passwordChangedAt).getTime() / 1000);
+}
